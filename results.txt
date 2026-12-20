@@ -1,0 +1,13 @@
+Model, six category totals, temporal total, any temporal, any excluding cluster, cluster only, non-time item total
+GPT-5.5 [23  1  9 26 30 30] 89 30 27 3 119
+Claude Sonnet 4.6 [16  3  1  2 30 30] 52 30 17 13 115
+Gemini 3.1 Pro [17 11 21 20 29 30] 98 30 29 1 83
+GPT-6.2 Sol [ 0  0  0  0 30 30] 30 30 0 30 137
+Combined [ 56  15  31  48 119 120] 269 120 73 47 454
+7 [33 26 27 28 24 27 35] observed %, mean %, 95th %, fraction >= observed 38.5 50.610175000000005 77.0 0.80856
+12 [12 28 12 15 13 18 16 20 14 21 12 19] observed %, mean %, 95th %, fraction >= observed 96.0 79.84056000000001 114.0 0.232
+24 [10  9 17  9  6  7 14  8  7  8  4  7 15  7 11  9  7  7  5  8  9  4  6  6] observed %, mean %, 95th %, fraction >= observed 156.0 133.59828000000002 180.0 0.23633
+Feb 12-25 18 daily maximum 3
+5 max 8 starts (0-based) [ 48 290 291 338] fixed tail 0.006658805334243466 scan tail 0.762
+7 max 10 starts (0-based) [42 47 48] fixed tail 0.0055464340248105835 scan tail 0.62807
+14 max 18 starts (0-based) [41 42] fixed tail 0.0007501141996829047 scan tail 0.09545

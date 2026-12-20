@@ -1,47 +1,5 @@
-"""
-Generate the experimental OSHA-derived dataset 
+"""Historical dataset construction script. Requires pandas, NumPy and the original OSHA source CSV specified below. Run in a separate directory to avoid overwriting the locked file. Narrative whitespace and length are normalized after filtering. Use the archived CSV for analysis."""
 
-This script constructs a hybrid dataset:
-  - Real OSHA Severe Injury Report (SIR) records from calendar year 2024
-    (employer, location, event type, narrative, etc.)
-  - SYNTHETIC timestamps drawn from a homogeneous Poisson process,
-    REPLACING the original EventDate.
-
-Rationale:
-The paper extends the synthetic-data demonstration to data with realistic
-surface features. By holding the narrative metadata fixed (real OSHA
-records) and randomizing only the temporal structure (homogeneous Poisson),
-we test whether the LLM pattern-fabrication failure mode persists when
-records "look like" real practitioner data.
-
-Filtering step (important):
-Records whose Final Narrative contains any temporal cue (dates, times,
-days-of-week, months, seasons, AM/PM, etc.) are EXCLUDED from the sampling
-pool before sampling. This prevents an LLM from spotting a mismatch between
-the synthetic Poisson timestamp and a date embedded in the narrative,
-which would otherwise contaminate the "no real temporal pattern by
-construction" property of the dataset.
-
-Narratives are NOT modified. We restrict sampling to records whose original
-narratives are temporal-cue-free, then sample N from that filtered pool.
-All retained fields (employer activity, equipment, body part, injury type,
-sequence of events) remain 100% real OSHA content.
-
-Source data: OSHA SIR full dataset (January 2015 - August 2025), available
-from https://www.osha.gov/severe-injury-reports
-
-Reproducibility: seed = 42 (numpy default_rng). The filter step is
-deterministic, so the same seed always yields the same N records.
-
-Usage:
-
-    1. Download the OSHA SIR source CSV and place it next to this script
-       (or edit SOURCE_PATH below to point elsewhere).
-    2. Run `python poisson_osha_dataset.py`.
-
-Output columns:
-    id, date, time, location, event_type, nature, narrative
-"""
 
 import re
 from datetime import datetime, timedelta
@@ -172,7 +130,7 @@ def build_locked_sample(source_path: Path, out_path: Path) -> None:
         )
 
         # Truncate narrative to keep prompts manageable. The narrative content
-        # itself is NOT modified — we only collapse whitespace and trim length.
+        # is formatted — we only collapse whitespace and trim length.
         narrative = str(src.get("Final Narrative", "")).strip()
         if narrative and narrative.lower() != "nan":
             narrative = " ".join(narrative.split())
