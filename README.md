@@ -20,7 +20,7 @@ The analysis uses [trials.csv](trials.csv). Each row represents one session and 
 
 ## Reproduce the analysis
 
-Use Python 3 with NumPy 2.3.5. Figure 1 also requires Matplotlib and Pillow. Run the commands in the directory containing the scripts and data.
+Using Python 3.12, run `python -m pip install -r requirements.txt` to install the dependencies. Only the optional dataset generator uses pandas. Run the commands in the directory containing the scripts and data.
 
 1. **Table 1.** Run `python montecarlo.py` to write `mc_results.json`. Each of the 18 combinations of event count and bucket count uses 20,000 equal-probability multinomial draws with seed 20260429 for the sequence.
 2. **Figure 1.** Run `python contour.py` after step 1. The script retains all 18 Table 1 estimates and simulates the other points in `contour_grid.csv` with 20,000 draws per point and seed 20261220. An extra row at K = 25 provides space above the hourly marker (seed 20261221). The three observed ranges come from the locked CSV. The research image includes a title. The publication artwork moves the title to the caption and uses the same plotted values.
@@ -31,4 +31,4 @@ Use Python 3 with NumPy 2.3.5. Figure 1 also requires Matplotlib and Pillow. Run
 
 The [trial workbook](trial_level_results.xlsx) contains the coded responses and supporting details. The analysis scripts use the CSV files directly.
 
-Use the locked data supplied here for replication. The optional `poisson_osha_dataset.py` generator requires pandas and the original OSHA source export. Run it in a separate directory because it writes to the same filename as the locked dataset.
+The generator collapses whitespace and limits narratives to 300 characters, including the ellipsis for truncated text. In the locked file, 24 of 200 narratives end in an ellipsis. Use the locked data supplied here for replication. The optional `poisson_osha_dataset.py` generator requires pandas and the original OSHA source export. Run it in a separate directory because it writes to the same filename as the locked dataset.

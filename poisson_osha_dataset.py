@@ -27,7 +27,7 @@ N_RECORDS = 200
 YEAR = 2024
 DAYS_IN_YEAR = 366  # 2024 is a leap year
 LAMBDA_PER_DAY = N_RECORDS / DAYS_IN_YEAR  # ≈ 0.547 incidents/day
-NARRATIVE_MAX_CHARS = 300  # truncate to keep API prompts tractable
+NARRATIVE_MAX_CHARS = 300  # including the ellipsis for truncated descriptions
 # ----------------------------------------------------------------------------
 
 
@@ -117,7 +117,7 @@ def build_locked_sample(source_path: Path, out_path: Path) -> None:
     hours = np.sort(rng.uniform(0, total_hours, size=N_RECORDS))
     event_times = [start + timedelta(hours=float(h)) for h in hours]
 
-    # 6. Assemble output rows. Real metadata, synthetic timestamps, untouched narratives.
+    # 6. Assemble output rows. Real metadata, synthetic timestamps, whitespace-normalized narratives capped at 300 characters.
     rows = []
     for i, t in enumerate(event_times):
         src = sample.iloc[i]
@@ -153,8 +153,7 @@ def build_locked_sample(source_path: Path, out_path: Path) -> None:
     out_df.to_csv(out_path, index=False)
     print(f"Wrote {out_path} with {len(out_df)} rows.")
 
-    # 7. Sanity report — confirm the dataset is, as constructed, pattern-free
-    #    on the temporal dimension AND temporal-cue-free in narratives.
+    # 7. Report observed counts under the constant-rate simulation.
     out_df["_dt"] = pd.to_datetime(out_df["date"] + " " + out_df["time"])
     dow_counts = out_df["_dt"].dt.dayofweek.value_counts().sort_index()
     month_counts = out_df["_dt"].dt.month.value_counts().sort_index()
@@ -167,11 +166,11 @@ def build_locked_sample(source_path: Path, out_path: Path) -> None:
         "pattern by construction.)"
     )
 
-    # 8. Verify the output narratives are temporal-cue-free
+    # 8. Check output narratives for matches to the specified temporal-cue patterns
     leaked = out_df["narrative"].apply(has_temporal_cue).sum()
     print()
     if leaked == 0:
-        print(f"VERIFIED: 0/{N_RECORDS} output narratives contain temporal cues.")
+        print(f"VERIFIED: 0/{N_RECORDS} output narratives match the temporal-cue patterns.")
     else:
         print(
             f"WARNING: {leaked}/{N_RECORDS} narratives still contain temporal "

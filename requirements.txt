@@ -1,0 +1,6 @@
+# Analysis and figure generation with Python 3.12
+numpy==2.3.5
+matplotlib==3.11.2
+Pillow==13.0.0
+# Only needed for the optional source generator
+pandas==3.0.1

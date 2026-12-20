@@ -1,0 +1,10 @@
+__pycache__/
+*.py[cod]
+.venv/
+~$*
+.DS_Store
+Thumbs.db
+/scan_maxima.csv
+/Figure1.pdf
+/Figure1.preview.png
+/January2015toAugust2025_osha_original.csv
