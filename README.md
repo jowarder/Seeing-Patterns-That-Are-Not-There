@@ -1,22 +1,34 @@
 # Seeing Patterns That Are Not There: Prompting and False Discovery in LLM Analysis of Safety Data
 
-Four model configurations each completed 30 sessions with the same file and prompt. Across 120 sessions, 269 of 600 temporal verdicts were affirmative. Of the 120 sessions, 47 identified only a spike or cluster and 73 identified at least one other temporal pattern. A busy interval can occur by chance. An affirmative verdict alone does not establish that a model inferred a change in risk.
+## Study design
 
-The [trial workbook](trial_level_results.xlsx) contains the coded responses. The analysis uses [trials.csv](trials.csv). For Claude trial 30 the stated count is 4 (P62) and the item tally is 5 (Q62). The [earlier three-model files](https://github.com/jowarder/Seeing-Patterns-That-Are-Not-There/tree/9f1a51d163b249880f0028534a863d29f0458275) remain in the commit history. Collection period and reasoning setting limit comparisons with the fourth configuration.
+Each of four model configurations completed 30 sessions. Every session began in a fresh chat with the same [prompt](locked_prompt.txt) and [200 OSHA-derived records](osha_sir_locked.csv). When a model paused after its initial exploration, the investigator entered “go”. The dates and times were simulated under a constant event rate. They cannot identify actual high-risk shifts or seasons.
 
-Use the locked CSV for replication. The optional historical generator poisson_osha_dataset.py requires pandas and the original source export. Run it in a separate directory because it overwrites the experimental CSV.
+GPT-5.5, Claude Sonnet 4.6 and Gemini 3.1 Pro used the available default settings. Investigators tested GPT-6.2 Sol later with High reasoning in all 30 sessions. These comparisons cannot separate model differences from the effects of settings, collection period or service updates.
 
-## Reproduction
+## Findings
 
-The file osha_sir_locked.csv contains 200 public OSHA-derived records with synthetic dates and times. The dates are unsuitable for estimating actual workplace risk. The original prompt is in locked_prompt.txt. Investigators used “go” when a model paused.
+Across 120 sessions, 269 of 600 temporal judgments were affirmative (44.8%). Models reported a spike or cluster in 119 sessions. In 47 sessions, this was the only temporal finding. The remaining 73 sessions had at least one affirmative verdict in another temporal category. An affirmative verdict can describe a concentration of incidents without claiming that the underlying rate changed.
 
-Use Python 3 with NumPy 2.3.5. Matplotlib and Pillow are needed only for the contour graphic. Run these commands from the repository root.
+## How to read the trial data
 
-1. Run python montecarlo.py to reproduce Table 1. The original seed is 20260429. Each of 18 cells uses 20,000 equal-probability multinomial draws. The script writes mc_results.json. The approximate values in its final column illustrate Equation (2).
-2. Run python contour.py to regenerate Figure 1. The original contour grid was unavailable. The reconstruction preserves the 18 original estimates, fills the remaining grid with 20,000 draws per point using seed 20261220, and interpolates between points. The three observed labels use the relative ranges in results.txt. The CSV grid and image are included. The colored margin above K = 24 uses an extra K = 25 simulation row with seed 20261221. The three experimental points are unchanged.
-3. Run python reproduce.py for the four-model verdict counts, observed bucket ranges, calendar-specific check and retrospective window search. Compare console output with results.txt. The calendar and window simulations use seed 20261218 in a single sequence. Each calendar grouping uses 100,000 draws. The subsequent scan uses 100,000 daily count vectors, evaluating all three widths on each. scan_maxima.csv is generated on demand. Window starts count from zero on January 1. These comparisons account for selection of dates within a width only.
-4. Run python tables.py for Tables 2 and 3. Wilson limits describe session-level variability conditional on the file and prompt. Only model-specific intervals are computed.
+The analysis uses [trials.csv](trials.csv). Each row represents one session and contains the recorded model label, trial number and coded response. Complete chat histories are unavailable for some trials.
 
-Each row of trials.csv identifies a recorded model and trial number. Columns hour, date, weekday, month and cluster represent the five temporal verdicts. The other column is the non-temporal verdict. stated_other_count uses the number in the model’s Count field. The final column preserves the cluster explanation with outer whitespace removed. Trial details are structured records, not complete chat histories.
+- **Temporal findings.** Count one for each Yes in `hour`, `date`, `weekday`, `month` and `cluster`. The `cluster_details` field preserves the explanation for the spike or cluster verdict.
+- **Non-temporal findings.** Table 2 uses the Yes or No verdict in `other`. Table 3 uses `stated_other_count`, the number of distinct findings the model reported in its Count field.
+- **Total findings.** Add the temporal Yes count and the stated non-temporal count. Across all sessions, 269 temporal and 454 non-temporal findings give 723 findings, or 6.03 per session using the rounding in Table 3.
 
-The first period comprised GPT-5.5, Claude Sonnet 4.6 and Gemini 3.1 Pro. GPT-6.2 Sol used High reasoning in the second. A Yes may describe an observed concentration without asserting that the underlying rate changed. The simulations provide reference distributions for the counts. They do not represent additional model sessions.
+## Reproduce the analysis
+
+Use Python 3 with NumPy 2.3.5. Figure 1 also requires Matplotlib and Pillow. Run the commands in the directory containing the scripts and data.
+
+1. **Table 1.** Run `python montecarlo.py` to write `mc_results.json`. Each of the 18 combinations of event count and bucket count uses 20,000 equal-probability multinomial draws with seed 20260429 for the sequence.
+2. **Figure 1.** Run `python contour.py` after step 1. The script retains all 18 Table 1 estimates and simulates the other points in `contour_grid.csv` with 20,000 draws per point and seed 20261220. An extra row at K = 25 provides space above the hourly marker (seed 20261221). The three observed ranges come from the locked CSV. The research image includes a title. The publication artwork moves the title to the caption and uses the same plotted values.
+3. **Tables 2 and 3.** Run `python tables.py` for category percentages, session counts and mean findings. Wilson intervals describe variation across sessions for each configuration given this file and prompt.
+4. **Additional checks.** Run `python reproduce.py` and compare the output with [results.txt](results.txt). Calendar-specific simulations use 100,000 draws per grouping and account for differences in calendar exposure. Their expected ranges can differ slightly from the equal-probability values in Table 1. The subsequent scan tests 5-, 7- and 14-day windows on each of 100,000 simulated daily count vectors. It adjusts for searching across start dates within each width. Both checks share one random sequence seeded with 20261218. The script writes `scan_maxima.csv` with the maximum count for each width. The console output numbers window starts from zero on January 1.
+
+## Workbook and source data
+
+The [trial workbook](trial_level_results.xlsx) contains the coded responses and supporting details. The analysis scripts use the CSV files directly.
+
+Use the locked data supplied here for replication. The optional `poisson_osha_dataset.py` generator requires pandas and the original OSHA source export. Run it in a separate directory because it writes to the same filename as the locked dataset.
