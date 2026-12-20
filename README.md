@@ -1,6 +1,6 @@
 # Seeing Patterns That Are Not There: Prompting and False Discovery in LLM Analysis of Safety Data
 
-Four model configurations each completed 30 sessions with the same file and prompt. Across 120 sessions, 269 of 600 temporal verdicts were affirmative. Of the 120 sessions, 47 identified only a spike or cluster and 73 also identified at least one other temporal pattern. A busy interval can occur by chance. An affirmative verdict alone does not establish that a model inferred a change in risk.
+Four model configurations each completed 30 sessions with the same file and prompt. Across 120 sessions, 269 of 600 temporal verdicts were affirmative. Of the 120 sessions, 47 identified only a spike or cluster and 73 identified at least one other temporal pattern. A busy interval can occur by chance. An affirmative verdict alone does not establish that a model inferred a change in risk.
 
 The [trial workbook](trial_level_results.xlsx) contains the coded responses. The analysis uses [trials.csv](trials.csv). For Claude trial 30 the stated count is 4 (P62) and the item tally is 5 (Q62). The [earlier three-model files](https://github.com/jowarder/Seeing-Patterns-That-Are-Not-There/tree/9f1a51d163b249880f0028534a863d29f0458275) remain in the commit history. Collection period and reasoning setting limit comparisons with the fourth configuration.
 
